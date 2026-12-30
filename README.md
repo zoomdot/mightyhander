@@ -1,6 +1,6 @@
-# 붙자
+# mightyhander
 
-클라이밍 크루 앱 샘플. https://zoomdot.github.io/butja/
+클라이밍 크루 앱 샘플. https://zoomdot.github.io/mightyhander/
 
 - 홈: 미확인 카드(참석·뒷풀이·암장 투표, 정산, 공지), 일정과 지난 기록, 월 보기
 - 통계: 주·월·올해 운동 횟수, 자주 간 암장, 암장별 하루 평균 완등 색

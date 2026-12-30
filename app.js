@@ -1,8 +1,8 @@
-// 붙자 앱. 홈 카드는 미리보기, 누르면 전체 화면에서 응답한다.
+// mightyhander 앱. 홈 카드는 미리보기, 누르면 전체 화면에서 응답한다.
 import { glass, tabs, glassDrawn } from './vendor/liquid-glass.js';
 
 const PUBLIC_URL = self.claude ? 'https://claude.ai/artifact/5t1qk2gbzirLtvZ3LwN14T' : ''; // 배포 주소. 비어 있으면 지금 열린 주소를 쓴다.
-const KEY = 'butja.v1';
+const KEY = 'butja.v1'; // 이전 이름의 키. 바꾸면 이미 저장된 기록이 사라진다
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt()};`);
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, wait = t => calm ? 0 : t;
@@ -435,7 +435,7 @@ const A = {
       else blob = await new Promise(r => cv.toBlob(r, 'image/jpeg', .92));
       const t = document.createElement('canvas'), full = document.createElement('canvas'); full.width = 1080; full.height = 1350; drawStamp(full, l, true); t.width = 560; t.height = 700; t.getContext('2d').drawImage(full, 0, 0, 560, 700); // 앱 안에서는 제목과 겹치지 않게 도장 없는 사진을 쓴다
       l.pic = t.toDataURL('image/jpeg', .72); save();
-      await saveFile(blob, `butja-${l.date}.${blob.type.includes('mp4') ? 'mp4' : blob.type.includes('webm') ? 'webm' : 'jpg'}`);
+      await saveFile(blob, `mightyhander-${l.date}.${blob.type.includes('mp4') ? 'mp4' : blob.type.includes('webm') ? 'webm' : 'jpg'}`);
       if (ap.cur === c) ap.back(); ap.toast('저장했어요');
     } catch (x) { if (ap.cur === c) ap.draw(); ap.toast(/declin|cancel|denied/i.test(`${x.code} ${x.message}`) ? '저장을 취소했어요' : /[가-힣]/.test(x.message) ? x.message : '파일을 저장하지 못했어요. 다시 시도해 주세요'); }
   },
