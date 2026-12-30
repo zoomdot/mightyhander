@@ -57,7 +57,7 @@ const plain = t => t.replace(/[<>&"']/g, '').trim(); // 암장과 색 이름은 
 const at = (a, v = '') => `data-a="${a}" data-v="${esc(v)}"`;
 const gp = id => gym(id).p || 'w' + id.slice(1), src = (n, k = 'n') => n.startsWith('data:') ? n : `img/${k}_${n}.jpg`;
 const pic = n => `<img src="${src(n)}" alt="" decoding="sync">`;
-const back = (ps, on = 0) => `<div class="bk">${ps.map((p, i) => `<img src="${src(p, 'na')}" alt="" class="${i === on ? 'on' : ''}">`).join('')}</div>`;
+const back = () => '<div class="bk"></div>'; // 모든 화면의 배경은 검정. 사진은 카드와 전체 화면에만 쓴다
 const ib = (n, l, x, b = '') => `<button class="gl ic" data-g aria-label="${l}" ${x}>${P(n)}${b}</button>`;
 const pri = (t, x, off) => `<button class="go" ${x} ${off ? 'disabled' : ''}>${t}</button>`, sub = (t, x) => `<button class="sub" ${x}>${t}</button>`;
 const faces = (ids, e, n = 6) => `<div class="pp">${ids.slice(0, n).map(i => `<span>${esc(pName(e, i).slice(-1))}</span>`).join('')}${ids.length > n ? `<span>+${ids.length - n}</span>` : ''}</div>`;
@@ -326,7 +326,7 @@ class App {
     if (c.c === 'stamp') { const l = logOf(c.id); if (l) mountStamp(this.vw, l); }
     const d = $('.dk', this.vw);
     if (d) this.d = deck(d, this.at, i => {
-      if (i < this.days.length) { c.at = c.seq[i]; $$('.bk img', this.vw).forEach((x, j) => x.classList.toggle('on', j === i)); return this.mark(this.days[i]); }
+      if (i < this.days.length) { c.at = c.seq[i]; return this.mark(this.days[i]); }
       c.end = 1; if (!this.busy) setTimeout(() => { if (this.cur === c && c.end && !this.ov && !this.busy) { this.draw(); $$('.fin,.ls', this.vw).forEach(x => x.classList.add('rise')); } }, wait(260));
     });
     if (c.ov) { const k = c.ov; delete c.ov; this.open(k, null, true); }
