@@ -56,7 +56,12 @@ const drop = root => { live = live.filter(([el, off]) => root.contains(el) ? (of
 const plain = t => t.replace(/[<>&"']/g, '').trim(); // 암장과 색 이름은 화면 여러 곳에 그대로 쓰므로 특수 문자를 뺀다
 const at = (a, v = '') => `data-a="${a}" data-v="${esc(v)}"`;
 const gp = id => gym(id).p || 'w' + id.slice(1), src = (n, k = 'n') => n.startsWith('data:') ? n : `img/${k}_${n}.jpg`;
-const pic = n => `<img src="${src(n)}" alt="" decoding="sync">`;
+// 같은 암장이라도 일정마다 다른 사진이 나오게 id로 고른다. 직접 추가한 암장은 대표 사진 하나만 쓴다
+const SHOT = { g1: ['w1', 'w1b', 'w1c', 'w1d'], g2: ['w2', 'w2b', 'w2c'], g3: ['w3', 'w3b'], g4: ['w4', 'w4b'] };
+const shot = (g, id) => { const l = SHOT[g] || [gp(g)]; return l[[...String(id)].reduce((n, c) => (n * 31 + c.charCodeAt(0)) >>> 0, 0) % l.length]; };
+// 세로 화면에서는 사진 양옆이 잘린다. 인물이 화면 안에 들어오는 가로 위치(%)
+const FACE = { w1: 28, w1b: 14, w1c: 56, w1d: 74, w2: 80, w2b: 40, w2c: 80, w3: 42, w3b: 54, w4: 36, w4b: 62, hand: 66, up: 70, focus: 24 };
+const pic = n => `<img src="${src(n)}" alt="" decoding="sync" style="--x:${FACE[n] ?? 50}%">`;
 const back = () => '<div class="bk"></div>'; // 모든 화면의 배경은 검정. 사진은 카드와 전체 화면에만 쓴다
 const ib = (n, l, x, b = '') => `<button class="gl ic" data-g aria-label="${l}" ${x}>${P(n)}${b}</button>`;
 const pri = (t, x, off) => `<button class="go" ${x} ${off ? 'disabled' : ''}>${t}</button>`, sub = (t, x) => `<button class="sub" ${x}>${t}</button>`;
@@ -103,7 +108,7 @@ const addr = g => row(gym(g).addr.replace(' (예시 주소)', ''), gym(g).addr.i
 const IT = {
   event(id, ap) {
     const e = ev(id); if (!e) return null; const r = e.rsvp[S.me], g = gym(e.gym), go = all(e, 'go'), d = due(e), ch = stale(e), past = over(e), end = e.done[S.me], l = S.logs.find(x => x.ev === id), redo = ap.redo === 'event:' + id;
-    const o = { p: gp(e.gym), d: e.date, a: `${near(e.date)} ${e.start} ${e.type}`, h: g.name, share: !past, edit: canEdit(e), st: r && LAB(r, e), w: `${faces(go, e, 4)}<span>${go.length}명${e.after.on ? `, 뒷풀이 ${all(e, 'after').length}명` : ''}</span>` };
+    const o = { p: shot(e.gym, id), d: e.date, a: `${near(e.date)} ${e.start} ${e.type}`, h: g.name, share: !past, edit: canEdit(e), st: r && LAB(r, e), w: `${faces(go, e, 4)}<span>${go.length}명${e.after.on ? `, 뒷풀이 ${all(e, 'after').length}명` : ''}</span>` };
     if (d) { o.a = S.atGym ? `현재 위치 ${g.name}` : '현재 위치가 암장이 아니에요'; o.h = S.atGym ? '운동을 마치셨나요?' : '참석하셨나요?'; o.w = `<span>${g.name}, ${e.start} – ${endT(e)}</span>`; } else if (end) o.st = end === 'done' ? '운동 완료' : '불참';
     else if (ch) { o.a = `<span class="new">${kindOf(e)}</span><br>${when(e)}`; } else if (r) o.w = okay(o.st);
     const b = e.bill, ids = b ? go.filter(i => owe(e, i)) : [];
@@ -115,20 +120,20 @@ const IT = {
   },
   poll(id, ap) {
     const p = pollOf(id); if (!p) return null; const mine = p.votes[S.me] || [], done = mine.length && ap.redo !== 'poll:' + id, pick = ap.pick?.id === id ? ap.pick.l : mine;
-    const o = { p: 'hand', a: `${near(p.date)} ${p.start}`, h: '정모 암장 투표', st: mine.length ? `${gym(mine[0]).name}${mine.length > 1 ? ` 외 ${mine.length - 1}곳` : ''}에 투표` : '' };
+    const o = { p: 'up', a: `${near(p.date)} ${p.start}`, h: '정모 암장 투표', st: mine.length ? `${gym(mine[0]).name}${mine.length > 1 ? ` 외 ${mine.length - 1}곳` : ''}에 투표` : '' };
     o.w = mine.length ? okay(o.st) : `<span>${p.options.map(x => gym(x).area).join(', ')}</span>`; const own = p.open && !done;
     o.free = `<div class="ops">${p.options.map(x => `<button class="${(own ? pick : p.ev && ev(p.ev) ? [ev(p.ev).gym] : mine).includes(x) ? 'on' : ''}" ${own ? at('pick', x) : 'disabled'} aria-pressed="${pick.includes(x)}"><img src="img/nt_${gp(x)}.jpg" alt=""><b>${gym(x).name}<small>내 방문 ${visits(x).length}회, 크루 ${crewAt(x).length}회</small></b><em>${cnt(p, x)}표</em></button>`).join('')}</div>`;
     o.act = !p.open ? p.ev && ev(p.ev) ? pri('일정 보기', at('open', 'event:' + p.ev)) : ans('투표 종료') : (done ? ans(o.st, at('redo')) : pri('투표', at('vote', id), !pick.length)) + (staff() ? sub('암장 확정', at('sheet', 'fix:' + id)) : '');
     return o;
   },
-  notice(id) { const n = S.notices.find(x => x.id === id); return n && { p: 'up', a: `공지, ${esc(mem(n.by).name)}`, h: esc(n.title), w: `<span>${near(n.date)}</span>`, st: '확인함', rows: `<p class="tx">${esc(n.body)}</p>`, act: S.seen.includes(id) ? '' : pri('확인', at('seen', id)) }; },
+  notice(id) { const n = S.notices.find(x => x.id === id); return n && { p: 'hand', a: `공지, ${esc(mem(n.by).name)}`, h: esc(n.title), w: `<span>${near(n.date)}</span>`, st: '확인함', rows: `<p class="tx">${esc(n.body)}</p>`, act: S.seen.includes(id) ? '' : pri('확인', at('seen', id)) }; },
   pay(id) {
     const e = ev(id); if (!e?.bill) return null; const n = owe(e, S.me), pd = settled(e, S.me), who = esc(mem(e.bill.payer).name);
     return { p: 'focus', a: `${near(e.date)} 정산`, h: won(n), w: pd ? okay('송금 완료') : `<span>${who}님에게 송금</span>`, st: '송금 완료', rows: row(`${who}님에게 송금`, `합계 ${won(e.bill.after + e.bill.go)}`) + row(null, faces(all(e, 'go'), e), `<span>${all(e, 'go').length}명</span>${P('next')}`, at('sheet', 'bill:' + id)) + row(gym(e.gym).name, `${sh(e.date)} ${e.type}`, P('next'), at('open', 'event:' + id)), act: pd ? ans('송금 완료', at('paid', id + '|' + S.me)) : pri('송금 완료', at('paidMe', id)) };
   },
   log(id) {
     const l = logOf(id); if (!l) return null; const e = l.ev && ev(l.ev);
-    return { p: l.pic || gp(l.gym), a: `${sh(l.date)} ${wd(l.date)}요일`, h: gym(l.gym).name, w: `<span>완등 ${sum(l.g)}개</span>`, rows: row(`완등 ${sum(l.g)}개`, '', chips(l.g, l.gym)) + (l.memo ? `<p class="tx">${esc(l.memo)}</p>` : '') + (e ? top3(e) + row(null, faces(all(e, 'go'), e), `<span>${all(e, 'go').length}명</span>${P('next')}`, at('open', 'event:' + e.id)) : '') + row('방문 횟수', '', `<span>${visits(l.gym).length}회</span>${P('next')}`, at('open', 'gym:' + l.gym)), act: pri('인증 사진 만들기', at('stamp', id)) + sub('기록 수정', at('logEdit', id)) };
+    return { p: l.pic || shot(l.gym, l.ev || l.id), a: `${sh(l.date)} ${wd(l.date)}요일`, h: gym(l.gym).name, w: `<span>완등 ${sum(l.g)}개</span>`, rows: row(`완등 ${sum(l.g)}개`, '', chips(l.g, l.gym)) + (l.memo ? `<p class="tx">${esc(l.memo)}</p>` : '') + (e ? top3(e) + row(null, faces(all(e, 'go'), e), `<span>${all(e, 'go').length}명</span>${P('next')}`, at('open', 'event:' + e.id)) : '') + row('방문 횟수', '', `<span>${visits(l.gym).length}회</span>${P('next')}`, at('open', 'gym:' + l.gym)), act: pri('인증 사진 만들기', at('stamp', id)) + sub('기록 수정', at('logEdit', id)) };
   },
   gym(id) {
     const g = gym(id), c = sorted(crewAt(id).slice()).reverse(), v = visits(id).filter(l => !l.ev), L = [...c.map(e => ({ d: e.date, a: `${sh(e.date)} ${e.type}`, b: `${all(e, 'go').length}명 참석`, k: 'event:' + e.id, x: gap(e.date) >= 0 && !e.done[S.me] ? '예정' : e.done[S.me] === 'done' ? '참석' : '' })), ...v.map(l => ({ d: l.date, a: `${sh(l.date)} 개인 운동`, b: `완등 ${sum(l.g)}개`, k: 'log:' + l.id, x: '' }))].sort((a, b) => b.d.localeCompare(a.d));
@@ -152,10 +157,10 @@ const pile = (cards, l) => `<div class="dk" tabindex="0" aria-label="${l}">${car
 const came = u => S.events.filter(e => e.date < today() && e.rsvp[u]?.go && e.done[u] !== 'absent');
 const TAG = { done: '참석', go: '참석 예정', new: '미응답' };
 // 불참한 일정은 달력에 표시하지 않고, 응답을 바꿀 수 있게 목록에만 넣는다(no)
-const items = no => [...S.logs.map(l => ({ k: 'log:' + l.id, d: l.date, t: '', p: l.pic, g: l.gym, h: gym(l.gym).name, st: 'done', n: sum(l.g) })), ...S.events.filter(e => !e.done[S.me] && (due(e) || !over(e)) && (no || need(e) || e.rsvp[S.me]?.go !== false)).map(e => ({ k: 'event:' + e.id, d: e.date, t: e.start, g: e.gym, h: gym(e.gym).name, st: need(e) ? 'new' : e.rsvp[S.me]?.go === false ? 'no' : 'go' }))].sort((a, b) => (a.d + a.t).localeCompare(b.d + b.t));
+const items = no => [...S.logs.map(l => ({ k: 'log:' + l.id, d: l.date, t: '', s: l.ev || l.id, p: l.pic, g: l.gym, h: gym(l.gym).name, st: 'done', n: sum(l.g) })), ...S.events.filter(e => !e.done[S.me] && (due(e) || !over(e)) && (no || need(e) || e.rsvp[S.me]?.go !== false)).map(e => ({ k: 'event:' + e.id, d: e.date, t: e.start, s: e.id, g: e.gym, h: gym(e.gym).name, st: need(e) ? 'new' : e.rsvp[S.me]?.go === false ? 'no' : 'go' }))].sort((a, b) => (a.d + a.t).localeCompare(b.d + b.t));
 
 // 지난 기록과 응답을 마친 일정은 목록으로
-const list = L => `<div class="rs ls"><div class="ri">${L.map(i => row(i.h, `${gap(i.d) ? `${sh(i.d)} ${wd(i.d)}` : '오늘'}${i.t ? ' ' + i.t : ''}${i.n ? `, 완등 ${i.n}개` : ''}`, `<span class="${i.st === 'no' ? '' : 'tag s-' + i.st}">${TAG[i.st] || '불참'}</span>`, at('open', i.k)).replace('class="rw">', `class="rw"><img src="${i.p || src(gp(i.g), 'nt')}" alt="">`)).join('')}</div></div>`;
+const list = L => `<div class="rs ls"><div class="ri">${L.map(i => row(i.h, `${gap(i.d) ? `${sh(i.d)} ${wd(i.d)}` : '오늘'}${i.t ? ' ' + i.t : ''}${i.n ? `, 완등 ${i.n}개` : ''}`, `<span class="${i.st === 'no' ? '' : 'tag s-' + i.st}">${TAG[i.st] || '불참'}</span>`, at('open', i.k)).replace('class="rw">', `class="rw"><img src="${i.p || src(shot(i.g, i.s), 'nt')}" alt="">`)).join('')}</div></div>`;
 const todo = (n, t = '') => n ? `<button class="td" data-g="24" ${at('todo')}><b>미확인 <em>${n}</em>건${t}</b>${P('next')}</button>` : '';
 // 카드를 다 넘긴 뒤: 다음 일정을 크게, 이후 일정은 목록으로
 const finale = (L, n) => { const i = L[0], e = i && i.k.startsWith('event:') && ev(i.k.slice(6)); return `<div class="fin">${n ? todo(n, ' 다시 보기') : `<p class="ok">${P('check')}모두 확인했어요</p>`}${e ? `<button class="nx" ${at('open', i.k)}><small>다음 일정</small><b>${near(i.d)}<br>${i.t}</b><span>${i.h}, ${all(e, 'go').length}명</span></button>` : `<div class="nx"><b>일정이<br>없어요</b></div>${pri('일정 만들기', at('sheet', 'add'))}`}</div>${L.length > 1 ? list(L.slice(1)) : '<div class="gap"></div>'}`; };
@@ -231,7 +236,7 @@ const V = {
     const e = ev(c.id); if (!e) return `<div class="ov op st0">${full({ p: 'up', a: '초크백 크루', h: '취소된 일정', rows: '', act: '' })}</div>`;
     const q = e.guests.find(x => x.id === ap.gid), id = 'g:' + ap.gid, my = q && owe(e, id), pd = my && settled(e, id), ch = q && stale(e, q), who = q && mem(q.by).name, go = all(e, 'go');
     const o = my ? { p: 'focus', a: `${near(e.date)} 정산`, h: won(my), rows: row(`${esc(mem(e.bill.payer).name)}님에게 송금`, `합계 ${won(e.bill.after + e.bill.go)}`) + row(gym(e.gym).name, `${sh(e.date)} ${e.start}`), act: pd ? ans('송금 완료', at('gPaid')) : pri('송금 완료', at('gPaid')) }
-      : { p: gp(e.gym), a: ch ? `<span class="new">${kindOf(e)}</span><br>${when(e)}` : `${esc(who || mem(e.by).name)}님의 초대`, h: gym(e.gym).name, rows: (ch ? diff(e) : '') + row(`${near(e.date)} ${e.start} – ${endT(e)}`, `초크백 크루 ${go.length}명 참석`) + (e.after.on ? place(e) : '') + addr(e.gym) + (e.memo ? `<p class="tx">${esc(e.memo)}</p>` : ''),
+      : { p: shot(e.gym, e.id), a: ch ? `<span class="new">${kindOf(e)}</span><br>${when(e)}` : `${esc(who || mem(e.by).name)}님의 초대`, h: gym(e.gym).name, rows: (ch ? diff(e) : '') + row(`${near(e.date)} ${e.start} – ${endT(e)}`, `초크백 크루 ${go.length}명 참석`) + (e.after.on ? place(e) : '') + addr(e.gym) + (e.memo ? `<p class="tx">${esc(e.memo)}</p>` : ''),
         act: q && !ch && !ap.redo ? ans(LAB(q, e), over(e) ? '' : at('gRedo')) : over(e) ? '' : (q ? '' : `<input class="ip" data-f="name" maxlength="12" placeholder="이름" aria-label="이름" value="${esc(c.f.name)}">`) + vote3(e, 'gAns') };
     return `<div class="ov op st0">${full(o)}</div>`;
   },

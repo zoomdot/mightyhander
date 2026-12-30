@@ -14,10 +14,10 @@ const won = n => Number(n || 0).toLocaleString('ko-KR') + '원';
 const uid = () => Math.random().toString(36).slice(2, 8);
 
 const GYMS = [
-  { id: 'g1', name: '오버행 성수', area: '성수', img: 'img/w1.jpg', addr: '서울 성동구 성수동 (예시 주소)' },
-  { id: 'g2', name: '루프월 합정', area: '합정', img: 'img/w2.jpg', addr: '서울 마포구 합정동 (예시 주소)' },
-  { id: 'g3', name: '슬랩하우스 문래', area: '문래', img: 'img/w3.jpg', addr: '서울 영등포구 문래동 (예시 주소)' },
-  { id: 'g4', name: '다이노룸 강남', area: '강남', img: 'img/w4.jpg', addr: '서울 강남구 역삼동 (예시 주소)' },
+  { id: 'g1', name: '오버행 성수', area: '성수', addr: '서울 성동구 성수동 (예시 주소)' },
+  { id: 'g2', name: '루프월 합정', area: '합정', addr: '서울 마포구 합정동 (예시 주소)' },
+  { id: 'g3', name: '슬랩하우스 문래', area: '문래', addr: '서울 영등포구 문래동 (예시 주소)' },
+  { id: 'g4', name: '다이노룸 강남', area: '강남', addr: '서울 강남구 역삼동 (예시 주소)' },
 ];
 const gym = id => GYMS.find(g => g.id === id);
 const GRADES = [['흰색', '#e9e6df'], ['노랑', '#f5c518'], ['초록', '#3fae5a'], ['파랑', '#3f7cff'], ['빨강', '#ee4436'], ['보라', '#a45ce0'], ['검정', '#26262b'],

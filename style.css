@@ -49,7 +49,7 @@ main{min-height:100%;display:flex;justify-content:center;align-items:center;gap:
 /* 카드 묶음 */
 .dk{position:relative;flex:1;margin:44px 20px calc(var(--bot) + 80px);touch-action:pan-y;isolation:isolate;outline-offset:3px!important;border-radius:32px}
 .cd{position:absolute;inset:0;border-radius:32px;overflow:hidden;background:#1c1c1e;cursor:pointer;box-shadow:0 14px 30px #00000059;transform-origin:50% 0;transition:transform .48s var(--sheet),opacity .3s}
-.cd>img{position:absolute;left:-8%;top:0;width:116%;height:100%;object-fit:cover;-webkit-user-drag:none;pointer-events:none}
+.cd>img{position:absolute;left:-8%;top:0;width:116%;height:100%;object-fit:cover;object-position:var(--x,50%) 40%;-webkit-user-drag:none;pointer-events:none}
 .cd .sh{position:absolute;inset:auto 0 0;padding:120px 22px 22px;background:linear-gradient(#0000,#0000009e 42%,#000000e0)}
 .cd p{font-weight:600;font-size:18px}.cd h2{font-size:34px;letter-spacing:-.04em;line-height:1.12;margin:2px 0 10px}.cd .w{display:flex;align-items:center;gap:10px;min-height:32px}
 :is(.cd,.pv)::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;box-shadow:inset 0 1px #ffffff59,inset 0 0 0 1px #ffffff1f}.cd::after{transition:background .15s}.cd:active::after{background:#ffffff14}
@@ -65,7 +65,7 @@ s{color:#ffffffb8;margin-right:8px}.new{display:inline-block;background:#fff;col
 .mc+.ls{margin-top:14px}
 /* 전체 화면 */
 .ov{position:absolute;z-index:5;overflow:hidden;border-radius:32px;background:#000;transition:left .48s var(--sheet),top .48s var(--sheet),width .48s var(--sheet),height .48s var(--sheet),border-radius .48s var(--sheet)}.ov.op{border-radius:0}.ov.drag{transition:none}.st0{inset:0}
-.ov>img{position:absolute;left:-8%;top:0;width:116%;height:100%;object-fit:cover;object-position:50% 40%;-webkit-user-drag:none}.ov>:is(img,.g){touch-action:none}
+.ov>img{position:absolute;left:-8%;top:0;width:116%;height:100%;object-fit:cover;object-position:var(--x,50%) 40%;-webkit-user-drag:none}.ov>:is(img,.g){touch-action:none}
 .ov .g{position:absolute;inset:0;background:linear-gradient(#00000073,#0000 130px,#0000 34%,#0000008c 62%,#000000ab)}
 .fl{position:absolute;inset:auto 0 0;max-height:calc(100% - var(--top) - 60px);display:flex;flex-direction:column;padding:0 14px var(--bot);opacity:0;transform:translateY(40px);transition:opacity .16s,transform .44s var(--sheet)}.ov.op .fl{opacity:1;transform:none;transition:opacity .3s .12s,transform .5s .04s var(--sheet)}
 .fl>p.a{font-size:18px;font-weight:600;padding:0 10px}.fl h2{font-size:36px;letter-spacing:-.04em;line-height:1.14;padding:0 10px 14px}.fl>p.a,.fl h2{text-shadow:0 1px 18px #0000008c;flex:none}
